@@ -79,16 +79,11 @@ const info = <const>{
       array: true,
     },
     /**
-    Feedback strings for different trial outcomes.
+    Feedback strings for different trial outcomes. Must contain: "correct", "incorrect", "nostop", and "miss".
     */
     feedback_strings: {
       type: ParameterType.COMPLEX,
-      default: {
-        correct: "Correct",
-        incorrect: "Incorrect",
-        nostop: "Remember to stop",
-        miss: "Too slow",
-      },
+      default: {},
     },
     /**
     Feedback duration in milliseconds.
@@ -287,6 +282,17 @@ class StopSignalMmPlugin implements JsPsychPlugin<Info> {
     }
 
     display_element.innerHTML = html;
+
+    // Feedback
+    var feedback_strings =
+      trial.feedback_strings.length != 4
+        ? {
+            correct: "Correct",
+            incorrect: "Incorrect",
+            nostop: "Remember to stop",
+            miss: "Too slow",
+          }
+        : trial.feedback_strings;
 
     // Audio
     const audioContext =
@@ -513,18 +519,18 @@ class StopSignalMmPlugin implements JsPsychPlugin<Info> {
         if (response != "") {
           if (trial.stop_signal_delay < 0) {
             if (this.jsPsych.pluginAPI.compareKeys(response, trial.correct_choice)) {
-              msg = trial.feedback_strings.correct || "Correct";
+              msg = feedback_strings.correct || "Correct";
             } else {
-              msg = trial.feedback_strings.incorrect || "Incorrect";
+              msg = feedback_strings.incorrect || "Incorrect";
             }
           } else {
             if (stop_response) {
-              msg = trial.feedback_strings.no_stop || "Remember to stop";
+              msg = feedback_strings.no_stop || "Remember to stop";
             }
           }
         } else {
           if (trial.stop_signal_delay < 0) {
-            msg = trial.feedback_strings.miss || "Too slow";
+            msg = feedback_strings.miss || "Too slow";
           }
         }
         feedbackContainer.innerHTML = msg;
