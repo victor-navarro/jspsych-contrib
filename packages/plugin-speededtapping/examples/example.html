@@ -24,7 +24,7 @@
     type: jsPsychHtmlKeyboardResponse,
     stimulus: `
       <div style="max-width: 700px; margin: auto;">
-        <h2>Timed Tapping Plugin Examples</h2>
+        <h2>Speeded Tapping Plugin Examples</h2>
         <p>This demo shows various configurations of the speededtapping plugin.</p>
         <p>You will complete trials involving different tapping scenarios:</p>
         <ul style="text-align: left;">
@@ -49,9 +49,20 @@
   const button_progress = {
     type: jsPsychSpeededTapping,
     trial_duration: 4000,
-    countdown_duration: 2000,
+    countdown_duration: 1000,
     show_progress: true,
     response_mode: "button",
+  }
+
+  const show_frequency = {
+    type: jsPsychHtmlKeyboardResponse,
+    stimulus: function () {
+      let data = jsPsych.data.get().filter({ trial_type: 'plugin-speededtapping' }).last(1);
+      let tapFrequency = data.select('tap_frequency').values;
+      return `<p>Your tap frequency was: ${tapFrequency[0].toFixed(2)} taps per second.</p>`;
+    },
+    choices: "NO_KEYS",
+    trial_duration: 1000
   }
 
   const done = {
@@ -67,7 +78,7 @@
   }
 
 
-  jsPsych.run([intro, space, button_progress, done])
+  jsPsych.run([intro, space, show_frequency, button_progress, show_frequency, done])
 </script>
 
 </html>

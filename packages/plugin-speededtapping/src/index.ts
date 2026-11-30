@@ -16,14 +16,14 @@ const info = <const>{
     */
     countdown_duration: {
       type: ParameterType.INT,
-      default: 4000,
+      default: 3000,
     },
     /**
     Post-trial delay (in milliseconds).
     */
     post_trial_delay: {
       type: ParameterType.INT,
-      default: 1000,
+      default: 0,
     },
     /**
     Response mode ("keyboard" or "button"). If keyboard, responses are collected via spacebar; if button, responses are collected via an on-screen button.
@@ -169,7 +169,7 @@ class SpeededTappingPlugin implements JsPsychPlugin<Info> {
     // Define countdown routine
     // It just changes the prompt text from 3 down to 1 before the trial starts
     const countdown = async (startTime: number): Promise<void> => {
-      const stepDuration = trial.countdown_duration / 4; // 4 implies Go!
+      const stepDuration = trial.countdown_duration / 3; // 4 implies Go!
       const prompt_container = document.getElementById("prompt-container");
       prompt_container.style.visibility = "visible";
       prompt_container.style.fontSize = "2em";
