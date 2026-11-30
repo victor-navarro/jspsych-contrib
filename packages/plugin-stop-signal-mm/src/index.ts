@@ -82,8 +82,8 @@ const info = <const>{
     Feedback strings for different trial outcomes. Must contain: "correct", "incorrect", "nostop", and "miss".
     */
     feedback_strings: {
-      type: ParameterType.COMPLEX,
-      default: {},
+      type: ParameterType.STRING,
+      default: ["Correct", "Incorrect", "Remember to stop", "Too slow"],
     },
     /**
     Feedback duration in milliseconds.
@@ -222,6 +222,11 @@ class StopSignalMmPlugin implements JsPsychPlugin<Info> {
     if (trial.trial_duration <= 0) {
       throw new Error("Trial duration must be greater than 0.");
     }
+    if (trial.feedback_strings.length != 4) {
+      throw new Error(
+        "Feedback strings must have exactly 4 elements. (correct, incorrect, no_stop, miss)"
+      );
+    }
     if (!["visual", "auditory"].includes(trial.go_modality)) {
       throw new Error("Go modality must be either 'visual' or 'auditory'.");
     }
@@ -282,17 +287,6 @@ class StopSignalMmPlugin implements JsPsychPlugin<Info> {
     }
 
     display_element.innerHTML = html;
-
-    // Feedback
-    var feedback_strings =
-      trial.feedback_strings.length != 4
-        ? {
-            correct: "Correct",
-            incorrect: "Incorrect",
-            nostop: "Remember to stop",
-            miss: "Too slow",
-          }
-        : trial.feedback_strings;
 
     // Audio
     const audioContext =
@@ -519,18 +513,18 @@ class StopSignalMmPlugin implements JsPsychPlugin<Info> {
         if (response != "") {
           if (trial.stop_signal_delay < 0) {
             if (this.jsPsych.pluginAPI.compareKeys(response, trial.correct_choice)) {
-              msg = feedback_strings.correct || "Correct";
+              msg = trial.feedback_strings[0];
             } else {
-              msg = feedback_strings.incorrect || "Incorrect";
+              msg = trial.feedback_strings[1];
             }
           } else {
             if (stop_response) {
-              msg = feedback_strings.no_stop || "Remember to stop";
+              msg = trial.feedback_strings[2];
             }
           }
         } else {
           if (trial.stop_signal_delay < 0) {
-            msg = feedback_strings.miss || "Too slow";
+            msg = trial.feedback_strings[3];
           }
         }
         feedbackContainer.innerHTML = msg;
@@ -563,7 +557,7 @@ class StopSignalMmPlugin implements JsPsychPlugin<Info> {
 
     // rate response
     var correct = 0;
-    if (response != "" && trial.stop_signal_delay > 0) {
+    if (response === "" && trial.stop_signal_delay > 0) {
       correct = 1;
     }
     if (response != "" && trial.stop_signal_delay < 0) {

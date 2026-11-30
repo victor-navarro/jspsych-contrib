@@ -2,7 +2,7 @@
 
 ## Overview
 
-Plugin to administer a timed tapping test on PC or mobile devices.
+Plugin to administer a timed tapping test. Participants must tap in sync with a visual cue (html-based) or auditory (a click, via [AudioContext](https://developer.mozilla.org/en-US/docs/Web/API/AudioContext)) cue presented at regular intervals.
 
 ## Loading
 

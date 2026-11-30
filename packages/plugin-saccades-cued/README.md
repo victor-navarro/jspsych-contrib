@@ -2,7 +2,7 @@
 
 ## Overview
 
-Plugin for cued saccades/anti-saccades.
+Plugin for cued saccades/anti-saccades. Participats first fixate, and then must direct their gaze towards to (saccades) or away from (anti-saccades) from a target stimulus. This plugin relies on the [saccadejs](https://saccade.jspsych.org/) extension.
 
 ## Loading
 

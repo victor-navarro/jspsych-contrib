@@ -2,7 +2,7 @@
 
 ## Overview
 
-Plugin to administer a speededtapping test on PC or mobile devices.
+Plugin to administer a speeded tapping test. Participants must press a button (via keystrokes or clicking), as quickly as possible.
 
 ## Loading
 

@@ -2,7 +2,7 @@
 
 ## Overview
 
-Plugin to implement a self-paced saccades test.
+Plugin to implement a self-paced saccades test, in which participants move their gaze back and forth between two visual targets, as quickly as possible. This plugin relies on the [saccadejs](https://saccade.jspsych.org/) extension.
 
 ## Loading
 

@@ -2,7 +2,7 @@
 
 ## Overview
 
-Multimodal version of the stop signal task.
+Multimodal version of the stop signal task. Participants make one of two responses based on the identity of the go signal, and must withhold their responses when the stop signal is presented. Either signal can be configured to be visual (e.g., images) or auditory (e.g., tones, via [AudioContext](https://developer.mozilla.org/en-US/docs/Web/API/AudioContext)).
 
 ## Loading
 
