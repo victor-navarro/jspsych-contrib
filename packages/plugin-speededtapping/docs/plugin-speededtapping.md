@@ -1,6 +1,6 @@
 # plugin-speededtapping
 
-A jsPsych plugin for timed tapping trials. Participants tap as quickly as possible using either the spacebar or an on-screen button. The plugin records tap times and calculates the average tapping frequency.
+Plugin to administer a speeded tapping test. Participants must press a button (via keystrokes or clicking), as quickly as possible.
 
 ## Parameters
 
