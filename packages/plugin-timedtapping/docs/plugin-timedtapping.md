@@ -6,17 +6,36 @@ Plugin to administer a timed tapping test on PC or mobile devices.
 
 In addition to the [parameters available in all plugins](https://www.jspsych.org/latest/overview/plugins#parameters-available-in-all-plugins), this plugin accepts the following parameters. Parameters with a default value of undefined must be specified. Other parameters can be left unspecified if the default value is acceptable.
 
-| Parameter           | Type             | Default Value      | Description                              |
-| ------------------- | ---------------- | ------------------ | ---------------------------------------- |
-|                     |                  |                    |                                          |
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `cued_duration` | `INT` | `2000` | Duration of the cued portion (ms). Ignored when `wait_for_sync` is `true`. |
+| `uncued_duration` | `INT` | `4000` | Duration of the uncued portion (ms). |
+| `intercue_interval` | `INT` | `1000` | Time between cue onsets (ms). Must be greater than `visual_cue_duration`. |
+| `cue_modality` | `STRING` | `"visual"` | `"visual"` or `"auditory"`. Auditory cues are a short 1000 Hz click. |
+| `visual_cue_duration` | `INT` | `250` | How long a visual cue stays on screen (ms). |
+| `visual_cue_html` | `HTML_STRING` | `<div id="cue" style="font-size:64pt;">+</div>` | HTML for the visual cue. It **must contain an element with `id="cue"`**, which is shown and hidden. |
+| `response_mode` | `STRING` | `"keyboard"` | `"keyboard"` (spacebar) or `"button"` (on-screen **Tap** button). |
+| `cued_prompt` | `STRING` | `"Respond in sync with the cue"` | Prompt shown during the cued portion. |
+| `uncued_prompt` | `STRING` | `"Keep responding!"` | Prompt shown during the uncued portion. |
+| `wait_for_sync` | `BOOL` | `true` | Wait until the participant is synchronised with the cue before starting the uncued portion. |
+| `sync_tolerance` | `INT` | `150` | Maximum asynchrony (ms) to count a tap as in sync. Used only if `wait_for_sync` is `true`. |
+| `num_taps_for_sync` | `INT` | `3` | Number of consecutive in-sync taps required. Used only if `wait_for_sync` is `true`. |
+| `show_progress` | `BOOL` | `true` | Show a progress bar during the uncued portion. |
+| `progress_interval` | `INT` | `2000` | Progress-bar update interval (ms). No effect if `show_progress` is `false`. |
+| `debug` | `BOOL` | `false` | Print cue, tap and sync information to the console. |
+
 
 ## Data Generated
 
 In addition to the [default data collected by all plugins](https://www.jspsych.org/latest/overview/plugins#data-collected-by-all-plugins), this plugin collects the following data for each trial.
 
-| Name      | Type    | Value                                    |
-| --------- | ------- | ---------------------------------------- |
-|           |         |                                          |
+| Name | Type | Description |
+| --- | --- | --- |
+| `cue_onsets` | `{cued: number[], uncued: number[]}` | Cue onset times (ms), relative to the start of each portion. The `uncued` values are the times the cue would have occurred. |
+| `tap_onsets` | `{cued: number[], uncued: number[]}` | Tap times (ms), relative to the start of each portion. |
+| `tap_asyncs` | `{cued: number[], uncued: number[]}` | Absolute asynchrony (ms) between each tap and the nearest cue. It is unsigned, so early and late taps can't be told apart. |
+| `avg_cued_asyncs` | `number` | Average tap asynchrony during the cued portion of the trial. May be null/undefined if no taps were made.
+| `avg_uncued_asyncs` | `number` | Average tap asynchrony during the uncued portion of the trial. May be null/undefined if no taps were made.
 
 ## Install
 
@@ -45,10 +64,60 @@ import TimedTapping from "@jspsych-contrib/plugin-timedtapping";
 
 ## Examples
 
-### Title of Example
+### Fixed cued portion, spacebar
 
-```javascript
-var trial = {
-  type: jsPsychTimedTapping
-}
+```js
+const trial = {
+  type: jsPsychTimedTapping,
+  wait_for_sync: false,
+  intercue_interval: 500,
+  cued_duration: 4000,
+  uncued_duration: 4000,
+  show_progress: false,
+  response_mode: "keyboard",
+  cue_modality: "visual",
+};
+```
+
+### Button with synchronisation routine
+
+```js
+const trial = {
+  type: jsPsychTimedTapping,
+  wait_for_sync: true,
+  intercue_interval: 500,
+  uncued_duration: 4000,
+  cued_prompt: "Press the button in sync with the cue",
+  sync_tolerance: 150,
+  num_taps_for_sync: 3,
+  show_progress: false,
+  response_mode: "button",
+  debug: true,
+};
+```
+
+### Progress bar in the uncued portion
+
+```js
+const trial = {
+  type: jsPsychTimedTapping,
+  wait_for_sync: false,
+  intercue_interval: 500,
+  cued_duration: 4000,
+  uncued_duration: 4000,
+  progress_interval: 333,
+};
+```
+
+### Auditory cue
+
+```js
+const trial = {
+  type: jsPsychTimedTapping,
+  wait_for_sync: false,
+  intercue_interval: 500,
+  cued_duration: 4000,
+  uncued_duration: 4000,
+  cue_modality: "auditory",
+};
 ```

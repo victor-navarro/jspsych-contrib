@@ -50,6 +50,7 @@
     show_progress: false,
     response_mode: "keyboard",
     cue_modality: "visual",
+    debug: true,
   }
 
   const button_sync = {
@@ -63,7 +64,6 @@
     show_progress: false,
     response_mode: "button",
     cue_modality: "visual",
-    debug: true
   }
 
   const space_progress = {
@@ -77,7 +77,7 @@
     cue_modality: "visual",
   }
 
-  const button_audio = {
+  const space_audio = {
     type: jsPsychTimedTapping,
     wait_for_sync: false,
     intercue_interval: 500,
@@ -100,7 +100,8 @@
     choices: [" "]
   }
 
-  jsPsych.run([intro, space_fixed, button_sync, space_progress, button_audio, done])
+  // jsPsych.run([space_fixed])
+  jsPsych.run([intro, space_fixed, button_sync, space_progress, space_audio, done])
 </script>
 
 </html>

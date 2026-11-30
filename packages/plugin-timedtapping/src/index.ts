@@ -33,7 +33,7 @@ const info = <const>{
     /**
     Cue duration(in milliseconds)
     */
-    cue_duration: {
+    visual_cue_duration: {
       type: ParameterType.INT,
       default: 250,
     },
@@ -121,6 +121,14 @@ const info = <const>{
     tap_asyncs: {
       type: ParameterType.COMPLEX,
     },
+    /** Average cued tap asynchrony (in milliseconds) during the trial. Separately for cued and uncued portions of the trial. Might be null/undefined if no taps were made */
+    avg_cued_asyncs: {
+      type: ParameterType.COMPLEX,
+    },
+    /** Average uncued tap asynchrony (in milliseconds) during the trial. Separately for cued and uncued portions of the trial. Might be null/undefined if no taps were made */
+    avg_uncued_asyncs: {
+      type: ParameterType.COMPLEX,
+    },
   },
   // When you run build on your plugin, citations will be generated here based on the information in the CITATION.cff file.
   citations: "__CITATIONS__",
@@ -152,17 +160,28 @@ class TimedTappingPlugin implements JsPsychPlugin<Info> {
     if (trial.intercue_interval <= 0) {
       throw new Error("intercue_interval must be greater than 0");
     }
-    if (trial.cue_duration <= 0) {
-      throw new Error("cue_duration must be greater than 0");
+    if (trial.visual_cue_duration <= 0) {
+      throw new Error("visual_cue_duration must be greater than 0");
     }
-    if (trial.intercue_interval - trial.cue_duration <= 0) {
-      throw new Error("intercue_interval must be greater than cue_duration");
+    if (trial.intercue_interval - trial.visual_cue_duration <= 0) {
+      throw new Error("intercue_interval must be greater than visual_cue_duration");
     }
     if (!["visual", "auditory"].includes(trial.cue_modality)) {
       throw new Error("cue_modality must be either 'visual' or 'auditory'");
     }
     if (!["keyboard", "button"].includes(trial.response_mode)) {
       throw new Error("response_mode must be either 'keyboard' or 'button'");
+    }
+    if (trial.wait_for_sync) {
+      if (trial.sync_tolerance < 0) {
+        throw new Error("sync_tolerance must be non-negative");
+      }
+      if (trial.sync_tolerance >= trial.intercue_interval / 2) {
+        throw new Error("sync_tolerance must be less than half of intercue_interval");
+      }
+      if (!Number.isInteger(trial.num_taps_for_sync) || trial.num_taps_for_sync < 1) {
+        throw new Error("num_taps_for_sync must be an integer of at least 1");
+      }
     }
 
     // Create cue html
@@ -214,18 +233,35 @@ class TimedTappingPlugin implements JsPsychPlugin<Info> {
     };
 
     // RAF-based timing helper
-    const waitForDuration = (duration: number): Promise<void> => {
-      return new Promise((resolve) => {
-        const startTime = performance.now();
-        const checkTime = () => {
-          if (performance.now() - startTime >= duration) {
-            resolve();
-          } else {
-            requestAnimationFrame(checkTime);
-          }
+    const waitUntil = (target: number, cancel?: () => boolean): Promise<void> =>
+      new Promise((resolve) => {
+        const check = () => {
+          if ((cancel && cancel()) || performance.now() >= target) resolve();
+          else requestAnimationFrame(check);
         };
-        requestAnimationFrame(checkTime);
+        check();
       });
+
+    const runCueGrid = async (
+      t0: number,
+      isDone: (target: number) => boolean,
+      onCue: (actual: number, nextNominal: number) => void,
+      showCue: boolean
+    ): Promise<void> => {
+      for (let n = 0; ; n++) {
+        const target = t0 + n * trial.intercue_interval;
+        if (isDone(target)) return;
+        await waitUntil(target, () => isDone(target));
+        if (isDone(target)) return;
+        // Tab was backgrounded and this cue is stale: skip it instead of bursting
+        if (performance.now() > target + trial.intercue_interval / 2) continue;
+        const actual = performance.now();
+        if (trial.debug) console.log(`Cue ${n} error: ${(actual - target).toFixed(1)} ms`);
+        onCue(actual, target + trial.intercue_interval);
+        if (showCue) cueON();
+        await waitUntil(actual + trial.visual_cue_duration, () => isDone(target));
+        cueOFF();
+      }
     };
 
     const cueON = () => {
@@ -288,7 +324,9 @@ class TimedTappingPlugin implements JsPsychPlugin<Info> {
             const k2 = Math.abs(nextCue - t); // time until next cue
             const asyn = Math.round(Math.min(k1, k2)); // asynchrony relative to nearest cue
             tapWindow.push(asyn);
-            tapAsyncs.cued.push(asyn);
+            var sasyn = Math.abs(k1) > Math.abs(k2) ? k2 : k1;
+            var sasyn = Math.round(sasyn);
+            tapAsyncs.cued.push(sasyn);
             tapOnsets.cued.push(taponset);
             if (asyn <= trial.sync_tolerance) {
               if (k1 < k2) {
@@ -310,34 +348,31 @@ class TimedTappingPlugin implements JsPsychPlugin<Info> {
             ) {
               running = false;
               removeListeners(onTap);
-              resolve();
             }
           }
         };
         registerListeners(onTap);
 
-        (async () => {
-          while (running) {
-            // check if this cue was missed
+        runCueGrid(
+          startTime,
+          () => !running,
+          (actual, nextNominal) => {
+            // check if the previous cue was missed
             if (!tappedPast && pastCue > 0) {
               if (trial.debug) console.log(`Missed cue at ${Math.round(pastCue - startTime)} ms`);
               tapCount = 0;
             }
-            pastCue = performance.now();
-            nextCue = pastCue + trial.intercue_interval;
+            pastCue = actual;
+            nextCue = nextNominal;
             tappedPast = tappedNext;
             tappedNext = false;
-            cueOnsets.cued.push(Math.round(pastCue - startTime));
-            cueON();
-            await waitForDuration(trial.cue_duration);
-            cueOFF();
-            await waitForDuration(trial.sync_tolerance);
-            // wait for next cue
-            await waitForDuration(
-              trial.intercue_interval - trial.cue_duration - trial.sync_tolerance
-            );
-          }
-        })();
+            cueOnsets.cued.push(Math.round(actual - startTime));
+          },
+          true
+        ).then(() => {
+          cueOFF(); // guarantees no cue lingers into the uncued portion
+          resolve();
+        });
       });
 
     // Utility for removing items
@@ -353,7 +388,7 @@ class TimedTappingPlugin implements JsPsychPlugin<Info> {
         button_container.style.visibility = "hidden";
       }
       // hide cue container
-      const cue_container = document.getElementById("cue-container");
+      const cue_container = document.getElementById("cue");
       if (cue_container) {
         cue_container.style.visibility = "hidden";
       }
@@ -391,7 +426,8 @@ class TimedTappingPlugin implements JsPsychPlugin<Info> {
         const t = e.timeStamp;
         const k1 = t - pastCue; // time since last cue
         const k2 = nextCue - t; // time until next cue
-        const asyn = Math.round(Math.min(Math.abs(k1), Math.abs(k2))); //asynchrony relative to nearest cue
+        var asyn = Math.abs(k1) > Math.abs(k2) ? k2 : k1;
+        var asyn = Math.round(asyn);
         const taponset = Math.round(t - startTime);
         if (taponset > 0) {
           if (showCue) {
@@ -406,6 +442,7 @@ class TimedTappingPlugin implements JsPsychPlugin<Info> {
       };
 
       try {
+        var startTimeRecorded = performance.now();
         // deal with prompt
         if (prompt_container) {
           prompt_container.innerHTML = showCue ? trial.cued_prompt : trial.uncued_prompt;
@@ -424,22 +461,20 @@ class TimedTappingPlugin implements JsPsychPlugin<Info> {
           progress_timer = window.setInterval(updateProgress, trial.progress_interval);
         }
         registerListeners(onTap);
-        // this shouldn't spam given the await calls below
-        while (startTime + duration > performance.now()) {
-          pastCue = performance.now();
-          nextCue = pastCue + trial.intercue_interval;
-
-          if (showCue) {
-            cueOnsets.cued.push(Math.round(pastCue - startTime));
-            cueON();
-          } else {
-            cueOnsets.uncued.push(Math.round(pastCue - startTime));
-          }
-          await waitForDuration(trial.cue_duration);
-          cueOFF();
-          await waitForDuration(trial.intercue_interval - trial.cue_duration);
-        }
+        await runCueGrid(
+          startTime,
+          (target) => target >= startTime + duration,
+          (actual, nextNominal) => {
+            pastCue = actual;
+            nextCue = nextNominal;
+            (showCue ? cueOnsets.cued : cueOnsets.uncued).push(Math.round(actual - startTime));
+          },
+          showCue
+        );
+        // Last interval may be partly unfilled: hold until the phase really ends
+        await waitUntil(startTime + duration);
       } finally {
+        if (trial.debug) console.log(`Interval duration: ${performance.now() - startTimeRecorded}`);
         removeListeners(onTap);
         if (!showCue) {
           if (progress_bar) progress_bar.value = 1;
@@ -473,6 +508,14 @@ class TimedTappingPlugin implements JsPsychPlugin<Info> {
       cue_onsets: cueOnsets,
       tap_onsets: tapOnsets,
       tap_asyncs: tapAsyncs,
+      avg_cued_async:
+        tapAsyncs.cued.length > 0
+          ? tapAsyncs.cued.reduce((a, b) => a + b, 0) / tapAsyncs.cued.length
+          : null,
+      avg_uncued_async:
+        tapAsyncs.uncued.length > 0
+          ? tapAsyncs.uncued.reduce((a, b) => a + b, 0) / tapAsyncs.uncued.length
+          : null,
     };
     // end trial
     this.jsPsych.finishTrial(trial_data);
