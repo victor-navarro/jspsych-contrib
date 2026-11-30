@@ -88,6 +88,17 @@
     cue_modality: "auditory",
   }
 
+  const show_async = {
+    type: jsPsychHtmlKeyboardResponse,
+    stimulus: function () {
+      let data = jsPsych.data.get().filter({ trial_type: 'plugin-timedtapping' }).last(1);
+      let freq = data.values()[0].avg_uncued_async;
+      return `Your average uncued asynchrony was: ${freq.toFixed(2)} ms`;
+    },
+    trial_duration: 1000,
+    choices: "NO_KEYS"
+  }
+
   const done = {
     type: jsPsychHtmlKeyboardResponse,
     stimulus: `
@@ -101,7 +112,8 @@
   }
 
   // jsPsych.run([space_fixed])
-  jsPsych.run([intro, space_fixed, button_sync, space_progress, space_audio, done])
+  jsPsych.run([intro, space_fixed, show_async, button_sync,
+    show_async, space_progress, show_async, space_audio, show_async, done])
 </script>
 
 </html>
