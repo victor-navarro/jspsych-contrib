@@ -1,4 +1,4 @@
-# plugin-timedtapping
+# plugin-tapping-timed
 
 ## Overview
 
@@ -9,26 +9,26 @@ Plugin to administer a timed tapping test. Participants must tap in sync with a 
 ### In browser
 
 ```html
-<script src="https://unpkg.com/@jspsych-contrib/plugin-timedtapping"></script>
+<script src="https://unpkg.com/@jspsych-contrib/plugin-tapping-timed"></script>
 ```
 
 ### Via NPM
 
 ```
-npm install @jspsych-contrib/plugin-timedtapping
+npm install @jspsych-contrib/plugin-tapping-timed
 ```
 
 ```js
-import TimedTapping from "@jspsych-contrib/plugin-timedtapping";
+import TappingTimed from "@jspsych-contrib/plugin-tapping-timed";
 ```
 
 ## Compatibility
 
-`@jspsych-contrib/plugin-timedtapping` requires jsPsych v8.0.0 or later.
+`@jspsych-contrib/plugin-tapping-timed` requires jsPsych v8.0.0 or later.
 
 ## Documentation
 
-See [documentation](https://github.com/jspsych/jspsych-contrib/packages/plugin-timedtapping/README.md)
+See [documentation](./docs/plugin-tapping-timed.md)
 
 ## Author / Citation
 

@@ -1,4 +1,4 @@
-# plugin-timedtapping
+# plugin-tapping-timed
 
 Plugin to administer a timed tapping test. Participants must tap in sync with a visual cue (html-based) or auditory (a click, via [AudioContext](https://developer.mozilla.org/en-US/docs/Web/API/AudioContext)) cue presented at regular intervals.
 
@@ -35,31 +35,31 @@ In addition to the [default data collected by all plugins](https://www.jspsych.o
 | `cue_onsets` | `{cued: number[], uncued: number[]}` | Cue onset times (ms), relative to the start of each portion. The `uncued` values are the times the cue would have occurred. |
 | `tap_onsets` | `{cued: number[], uncued: number[]}` | Tap times (ms), relative to the start of each portion. |
 | `tap_asyncs` | `{cued: number[], uncued: number[]}` | Absolute asynchrony (ms) between each tap and the nearest cue. It is unsigned, so early and late taps can't be told apart. |
-| `avg_cued_asyncs` | `number` | Average tap asynchrony during the cued portion of the trial. May be null/undefined if no taps were made.
-| `avg_uncued_asyncs` | `number` | Average tap asynchrony during the uncued portion of the trial. May be null/undefined if no taps were made.
+| `avg_cued_async` | `number` | Average tap asynchrony during the cued portion of the trial. May be null/undefined if no taps were made.
+| `avg_uncued_async` | `number` | Average tap asynchrony during the uncued portion of the trial. May be null/undefined if no taps were made.
 
 ## Install
 
 Using the CDN-hosted JavaScript file:
 
 ```js
-<script src="https://unpkg.com/@jspsych-contrib/plugin-timedtapping"></script>
+<script src="https://unpkg.com/@jspsych-contrib/plugin-tapping-timed"></script>
 ```
 
 Using the JavaScript file downloaded from a GitHub release dist archive:
 
 ```js
-<script src="jspsych/plugin-timedtapping.js"></script>
+<script src="jspsych/plugin-tapping-timed.js"></script>
 ```
 
 Using NPM:
 
 ```
-npm install @jspsych-contrib/plugin-timedtapping
+npm install @jspsych-contrib/plugin-tapping-timed
 ```
 
 ```js
-import TimedTapping from "@jspsych-contrib/plugin-timedtapping";
+import TappingTimed from "@jspsych-contrib/plugin-tapping-timed";
 ```
 
 
@@ -69,7 +69,7 @@ import TimedTapping from "@jspsych-contrib/plugin-timedtapping";
 
 ```js
 const trial = {
-  type: jsPsychTimedTapping,
+  type: jsPsychTappingTimed,
   wait_for_sync: false,
   intercue_interval: 500,
   cued_duration: 4000,
@@ -84,7 +84,7 @@ const trial = {
 
 ```js
 const trial = {
-  type: jsPsychTimedTapping,
+  type: jsPsychTappingTimed,
   wait_for_sync: true,
   intercue_interval: 500,
   uncued_duration: 4000,
@@ -101,7 +101,7 @@ const trial = {
 
 ```js
 const trial = {
-  type: jsPsychTimedTapping,
+  type: jsPsychTappingTimed,
   wait_for_sync: false,
   intercue_interval: 500,
   cued_duration: 4000,
@@ -114,7 +114,7 @@ const trial = {
 
 ```js
 const trial = {
-  type: jsPsychTimedTapping,
+  type: jsPsychTappingTimed,
   wait_for_sync: false,
   intercue_interval: 500,
   cued_duration: 4000,

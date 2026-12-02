@@ -1,3 +1,3 @@
 import { makeRollupConfig } from "@jspsych/config/rollup";
 
-export default makeRollupConfig("jsPsychTimedTapping");
+export default makeRollupConfig("jsPsychTappingSpeeded");

@@ -3,7 +3,7 @@ import { JsPsych, JsPsychPlugin, ParameterType, TrialType } from "jspsych";
 import { version } from "../package.json";
 
 const info = <const>{
-  name: "plugin-speededtapping",
+  name: "tapping-speeded",
   version: version,
   parameters: {
     /** Duration of the of the trial (in milliseconds). */
@@ -64,7 +64,8 @@ const info = <const>{
   data: {
     /** Array of tap onset times (in milliseconds) during the trial. */
     tap_onsets: {
-      type: ParameterType.COMPLEX,
+      type: ParameterType.INT,
+      array: true,
     },
     /** Average tap frequency (in Hz) during the trial. */
     tap_frequency: {
@@ -78,14 +79,14 @@ const info = <const>{
 type Info = typeof info;
 
 /**
- * **plugin-speededtapping**
+ * **plugin-tapping-speeded**
  *
  * Plugin to administer a timed tapping test on PC or mobile devices.
  *
  * @author Victor Navarro
- * @see {@link https://github.com/jspsych/jspsych-contrib/packages/plugin-speededtapping/README.md}}
+ * @see {@link https://github.com/jspsych/jspsych-contrib/packages/plugin-tapping-speeded/README.md}}
  */
-class SpeededTappingPlugin implements JsPsychPlugin<Info> {
+class TappingSpeededPlugin implements JsPsychPlugin<Info> {
   static info = info;
 
   constructor(private jsPsych: JsPsych) {}
@@ -254,4 +255,4 @@ class SpeededTappingPlugin implements JsPsychPlugin<Info> {
   }
 }
 
-export default SpeededTappingPlugin;
+export default TappingSpeededPlugin;

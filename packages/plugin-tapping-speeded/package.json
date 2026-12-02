@@ -1,7 +1,7 @@
 {
-  "name": "@jspsych-contrib/plugin-speededtapping",
+  "name": "@jspsych-contrib/plugin-tapping-speeded",
   "version": "0.0.1",
-  "description": "Plugin to administer a speededtapping test on PC or mobile devices.",
+  "description": "Plugin to administer a tapping-speeded test on PC or mobile devices.",
   "type": "module",
   "main": "dist/index.cjs",
   "exports": {
@@ -25,7 +25,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/victor-navarro/jspsych-contrib.git",
-    "directory": "packages"
+    "directory": "packages/plugin-tapping-speeded"
   },
   "keywords": [
     "jsPsych"
@@ -36,9 +36,12 @@
   },
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/victor-navarro/jspsych-contrib/issues"
+    "url": "https://github.com/jspsych/jspsych-contrib/issues"
   },
-  "homepage": "https://github.com/jspsych/jspsych-contrib/packages/plugin-speededtapping/README.md",
+  "homepage": "/plugin-tapping-speeded/README.md",
+  "peerDependencies": {
+    "jspsych": ">=8.0.0"
+  },
   "dependencies": {
     "jspsych": "^8.0.0",
     "@citation-js/core": "^0.7.14",

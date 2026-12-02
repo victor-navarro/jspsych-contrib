@@ -3,7 +3,7 @@ import { JsPsych, JsPsychPlugin, ParameterType, TrialType } from "jspsych";
 import { version } from "../package.json";
 
 const info = <const>{
-  name: "plugin-timedtapping",
+  name: "tapping-timed",
   version: version,
   parameters: {
     /** Duration of the cued portion of the trial (in milliseconds). */
@@ -122,12 +122,12 @@ const info = <const>{
       type: ParameterType.COMPLEX,
     },
     /** Average cued tap asynchrony (in milliseconds) during the trial. Separately for cued and uncued portions of the trial. Might be null/undefined if no taps were made */
-    avg_cued_asyncs: {
-      type: ParameterType.COMPLEX,
+    avg_cued_async: {
+      type: ParameterType.FLOAT,
     },
     /** Average uncued tap asynchrony (in milliseconds) during the trial. Separately for cued and uncued portions of the trial. Might be null/undefined if no taps were made */
-    avg_uncued_asyncs: {
-      type: ParameterType.COMPLEX,
+    avg_uncued_async: {
+      type: ParameterType.FLOAT,
     },
   },
   // When you run build on your plugin, citations will be generated here based on the information in the CITATION.cff file.
@@ -137,14 +137,14 @@ const info = <const>{
 type Info = typeof info;
 
 /**
- * **plugin-timedtapping**
+ * **plugin-tapping-timed**
  *
  * Plugin to administer a timed tapping test on PC or mobile devices.
  *
  * @author Victor Navarro
- * @see {@link https://github.com/jspsych/jspsych-contrib/packages/plugin-timedtapping/README.md}}
+ * @see {@link https://github.com/jspsych/jspsych-contrib/packages/plugin-tapping-timed/README.md}}
  */
-class TimedTappingPlugin implements JsPsychPlugin<Info> {
+class TappingTimedPlugin implements JsPsychPlugin<Info> {
   static info = info;
 
   constructor(private jsPsych: JsPsych) {}
@@ -522,4 +522,4 @@ class TimedTappingPlugin implements JsPsychPlugin<Info> {
   }
 }
 
-export default TimedTappingPlugin;
+export default TappingTimedPlugin;

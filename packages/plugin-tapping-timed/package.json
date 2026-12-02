@@ -1,5 +1,5 @@
 {
-  "name": "@jspsych-contrib/plugin-timedtapping",
+  "name": "@jspsych-contrib/plugin-tapping-timed",
   "version": "0.0.1",
   "description": "Plugin to administer a timed tapping test on PC or mobile devices.",
   "type": "module",
@@ -24,8 +24,8 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/victor-navarro/jspsych-contrib.git",
-    "directory": "packages"
+    "url": "git+https://github.com/jspsych/jspsych-contrib.git",
+    "directory": "packages/plugin-tapping-timed"
   },
   "keywords": [
     "jsPsych"
@@ -36,9 +36,12 @@
   },
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/victor-navarro/jspsych-contrib/issues"
+    "url": "https://github.com/jspsych/jspsych-contrib/issues"
   },
-  "homepage": "https://github.com/jspsych/jspsych-contrib/packages/plugin-timedtapping/README.md",
+  "homepage": "/plugin-tapping-timed/README.md",
+  "peerDependencies": {
+    "jspsych": ">=8.0.0"
+  },
   "dependencies": {
     "jspsych": "^8.0.0",
     "@citation-js/core": "^0.7.14",
