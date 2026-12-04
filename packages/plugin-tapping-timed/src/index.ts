@@ -87,6 +87,20 @@ const info = <const>{
       default: 3,
     },
     /**
+    Sync timeout (in milliseconds) for determining if the participant fails to sync with the cue within the allowed time. Only used if wait_for_sync is true. If set to -1, there is no timeout.
+    */
+    sync_timeout: {
+      type: ParameterType.INT,
+      default: -1,
+    },
+    /**
+    Failed sync screen HTML content
+    */
+    failed_sync_html: {
+      type: ParameterType.HTML_STRING,
+      default: `<div id="failed-sync" style="font-size:16pt;">Failed to sync!</div>`,
+    },
+    /**
      Whether to show a progress indicator during the uncued portion of the trial.
     */
     show_progress: {
@@ -128,6 +142,10 @@ const info = <const>{
     /** Average uncued tap asynchrony (in milliseconds) during the trial. Separately for cued and uncued portions of the trial. Might be null/undefined if no taps were made */
     avg_uncued_async: {
       type: ParameterType.FLOAT,
+    },
+    /** Wheter the participant failed to sync with the cue during the trial. Only relevant if wait_for_sync is true. */
+    sync_failed: {
+      type: ParameterType.BOOL,
     },
   },
   // When you run build on your plugin, citations will be generated here based on the information in the CITATION.cff file.
@@ -302,6 +320,7 @@ class TappingTimedPlugin implements JsPsychPlugin<Info> {
 
     // Define a tap synchronization routine
     const tapWindow: number[] = [];
+    var syncTimeoutReached = false;
     const syncTaps = (startTime: number) =>
       new Promise<void>((resolve) => {
         let running = true;
@@ -320,14 +339,16 @@ class TappingTimedPlugin implements JsPsychPlugin<Info> {
           const t = e.timeStamp;
           const taponset = Math.round(t - startTime);
           if (taponset > 0) {
-            const k1 = Math.abs(t - pastCue); // time since last cue
-            const k2 = Math.abs(nextCue - t); // time until next cue
-            const asyn = Math.round(Math.min(k1, k2)); // asynchrony relative to nearest cue
+            const k1 = t - pastCue; // time since last cue
+            const k2 = t - nextCue; // time until next cue
+            const asyn = Math.round(Math.min(Math.abs(k1), Math.abs(k2))); // asynchrony relative to nearest cue
             tapWindow.push(asyn);
             var sasyn = Math.abs(k1) > Math.abs(k2) ? k2 : k1;
             var sasyn = Math.round(sasyn);
             tapAsyncs.cued.push(sasyn);
             tapOnsets.cued.push(taponset);
+            if (trial.debug) console.log(`sync; t: ${t}, pastCue: ${pastCue}, nextCue: ${nextCue}`);
+            if (trial.debug) console.log(`sync; k1: ${k1}, k2: ${k2}, asyn: ${asyn}`);
             if (asyn <= trial.sync_tolerance) {
               if (k1 < k2) {
                 tapCount = !tappedPast ? tapCount + 1 : 0; // punishes spamming
@@ -367,6 +388,13 @@ class TappingTimedPlugin implements JsPsychPlugin<Info> {
             tappedPast = tappedNext;
             tappedNext = false;
             cueOnsets.cued.push(Math.round(actual - startTime));
+            // check for timeout
+
+            if (performance.now() - startTime > trial.sync_timeout && trial.sync_timeout >= 0) {
+              running = false;
+              syncTimeoutReached = true;
+              removeListeners(onTap);
+            }
           },
           true
         ).then(() => {
@@ -425,10 +453,13 @@ class TappingTimedPlugin implements JsPsychPlugin<Info> {
           return;
         const t = e.timeStamp;
         const k1 = t - pastCue; // time since last cue
-        const k2 = nextCue - t; // time until next cue
+        const k2 = t - nextCue; // time until next cue
         var asyn = Math.abs(k1) > Math.abs(k2) ? k2 : k1;
         var asyn = Math.round(asyn);
         const taponset = Math.round(t - startTime);
+        if (trial.debug)
+          console.log(`cued/uncued; t: ${t}, pastCue: ${pastCue}, nextCue: ${nextCue}`);
+        if (trial.debug) console.log(`cued/uncued; k1: ${k1}, k2: ${k2}, asyn: ${asyn}`);
         if (taponset > 0) {
           if (showCue) {
             tapAsyncs.cued.push(asyn);
@@ -497,11 +528,22 @@ class TappingTimedPlugin implements JsPsychPlugin<Info> {
       await collectResponses(performance.now(), true, trial.cued_duration);
     }
 
-    if (trial.debug) console.log("Starting uncued portion...");
-    // uncued portion
-    await collectResponses(performance.now(), false, trial.uncued_duration);
-
+    // Check if we can progress
+    if (trial.wait_for_sync && syncTimeoutReached) {
+      if (trial.debug) console.log("Sync timeout reached, cannot progress.");
+      // display failed sync screen
+      cleanup();
+      var prompt_cont = document.getElementById("prompt-container");
+      if (prompt_cont) prompt_cont.innerHTML = trial.failed_sync_html;
+      if (prompt_cont) prompt_cont.style.visibility = "visible";
+      await waitUntil(performance.now() + 1000);
+    } else {
+      if (trial.debug) console.log("Starting uncued portion...");
+      // uncued portion
+      await collectResponses(performance.now(), false, trial.uncued_duration);
+    }
     cleanup();
+    if (trial.debug) console.log("Trial finished.");
 
     // Process data
     var trial_data = {
@@ -516,6 +558,7 @@ class TappingTimedPlugin implements JsPsychPlugin<Info> {
         tapAsyncs.uncued.length > 0
           ? tapAsyncs.uncued.reduce((a, b) => a + b, 0) / tapAsyncs.uncued.length
           : null,
+      sync_failed: syncTimeoutReached,
     };
     // end trial
     this.jsPsych.finishTrial(trial_data);

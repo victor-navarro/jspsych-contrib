@@ -60,6 +60,7 @@
     uncued_duration: 4000,
     cued_prompt: "Press the button in sync with the cue",
     sync_tolerance: 150,
+    sync_timeout: 5000,
     num_taps_for_sync: 3,
     show_progress: false,
     response_mode: "button",
@@ -114,7 +115,6 @@
     choices: [" "]
   }
 
-  // jsPsych.run([space_fixed])
   jsPsych.run([intro, space_fixed, show_async, button_sync,
     show_async, space_progress, show_async, space_audio, show_async, done])
 </script>

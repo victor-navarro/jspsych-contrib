@@ -7,7 +7,7 @@ jest.useFakeTimers();
 // A key press helper function.
 const keyHelper = async (key: string) => {
   const event = new KeyboardEvent("keydown", {
-    key: " ",
+    key: key,
     bubbles: true,
   });
   Object.defineProperty(event, "timeStamp", { value: performance.now() });
@@ -101,7 +101,7 @@ describe("tapping-speeded", () => {
           type: jsPsychTappingSpeeded,
           trial_duration: 1000,
           countdown_duration: 1000,
-          show_progress_bar: false,
+          show_progress: false,
         },
       ]);
 

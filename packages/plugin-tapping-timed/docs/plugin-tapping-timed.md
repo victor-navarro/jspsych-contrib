@@ -21,6 +21,8 @@ In addition to the [parameters available in all plugins](https://www.jspsych.org
 | `wait_for_sync` | `BOOL` | `true` | Wait until the participant is synchronised with the cue before starting the uncued portion. |
 | `sync_tolerance` | `INT` | `150` | Maximum asynchrony (ms) to count a tap as in sync. Used only if `wait_for_sync` is `true`. |
 | `num_taps_for_sync` | `INT` | `3` | Number of consecutive in-sync taps required. Used only if `wait_for_sync` is `true`. |
+| `sync_timeout` | `INT` | `-1` | Sync timeout (in milliseconds) for determining if the participant fails to sync with the cue within the allowed time. Only used if wait_for_sync is true. If set to -1, there is no timeout. |
+| `failed_sync_html` | `HTML_STRING` | `<div id="failed-sync" style="font-size:16pt;">Failed to sync!</div>` | Failed sync screen HTML content |
 | `show_progress` | `BOOL` | `true` | Show a progress bar during the uncued portion. |
 | `progress_interval` | `INT` | `2000` | Progress-bar update interval (ms). No effect if `show_progress` is `false`. |
 | `debug` | `BOOL` | `false` | Print cue, tap and sync information to the console. |
@@ -37,6 +39,7 @@ In addition to the [default data collected by all plugins](https://www.jspsych.o
 | `tap_asyncs` | `{cued: number[], uncued: number[]}` | Absolute asynchrony (ms) between each tap and the nearest cue. It is unsigned, so early and late taps can't be told apart. |
 | `avg_cued_async` | `number` | Average tap asynchrony during the cued portion of the trial. May be null/undefined if no taps were made.
 | `avg_uncued_async` | `number` | Average tap asynchrony during the uncued portion of the trial. May be null/undefined if no taps were made.
+| `failed_sync` | `boolean` | Wheter the participant failed to sync with the cue during the trial. Only relevant if wait_for_sync is true.
 
 ## Install
 
@@ -90,6 +93,7 @@ const trial = {
   uncued_duration: 4000,
   cued_prompt: "Press the button in sync with the cue",
   sync_tolerance: 150,
+  sync_timeout: 5000,
   num_taps_for_sync: 3,
   show_progress: false,
   response_mode: "button",
