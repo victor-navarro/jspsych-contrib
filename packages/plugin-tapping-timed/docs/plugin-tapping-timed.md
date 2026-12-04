@@ -36,10 +36,10 @@ In addition to the [default data collected by all plugins](https://www.jspsych.o
 | --- | --- | --- |
 | `cue_onsets` | `{cued: number[], uncued: number[]}` | Cue onset times (ms), relative to the start of each portion. The `uncued` values are the times the cue would have occurred. |
 | `tap_onsets` | `{cued: number[], uncued: number[]}` | Tap times (ms), relative to the start of each portion. |
-| `tap_asyncs` | `{cued: number[], uncued: number[]}` | Absolute asynchrony (ms) between each tap and the nearest cue. It is unsigned, so early and late taps can't be told apart. |
+| `tap_asyncs` | `{cued: number[], uncued: number[]}` | Asynchrony (ms) between each tap and the nearest cue. |
 | `avg_cued_async` | `number` | Average tap asynchrony during the cued portion of the trial. May be null/undefined if no taps were made.
 | `avg_uncued_async` | `number` | Average tap asynchrony during the uncued portion of the trial. May be null/undefined if no taps were made.
-| `failed_sync` | `boolean` | Wheter the participant failed to sync with the cue during the trial. Only relevant if wait_for_sync is true.
+| `failed_sync` | `boolean` | Whether the participant failed to sync with the cue during the trial. Only relevant if wait_for_sync is true.
 
 ## Install
 

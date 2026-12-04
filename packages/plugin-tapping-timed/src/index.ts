@@ -144,7 +144,7 @@ const info = <const>{
       type: ParameterType.FLOAT,
     },
     /** Wheter the participant failed to sync with the cue during the trial. Only relevant if wait_for_sync is true. */
-    sync_failed: {
+    failed_sync: {
       type: ParameterType.BOOL,
     },
   },
@@ -558,7 +558,7 @@ class TappingTimedPlugin implements JsPsychPlugin<Info> {
         tapAsyncs.uncued.length > 0
           ? tapAsyncs.uncued.reduce((a, b) => a + b, 0) / tapAsyncs.uncued.length
           : null,
-      sync_failed: syncTimeoutReached,
+      failed_sync: syncTimeoutReached,
     };
     // end trial
     this.jsPsych.finishTrial(trial_data);

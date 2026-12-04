@@ -114,7 +114,7 @@ describe("tapping-timed", () => {
       await jest.advanceTimersByTimeAsync(10000);
       await expectFinished();
       const data = getData().values()[0];
-      expect(data.sync_failed).toBe(true);
+      expect(data.failed_sync).toBe(true);
     });
 
     it("should timeout if no responses are in sync", async () => {
@@ -136,7 +136,7 @@ describe("tapping-timed", () => {
 
       await expectFinished();
       const data = getData().values()[0];
-      expect(data.sync_failed).toBe(true);
+      expect(data.failed_sync).toBe(true);
       expect(data.tap_onsets.cued.length).toBeGreaterThan(0);
     });
 
@@ -159,7 +159,7 @@ describe("tapping-timed", () => {
       await jest.advanceTimersByTimeAsync(2000);
       await expectFinished();
       const data = getData().values()[0];
-      expect(data.sync_failed).toBe(false);
+      expect(data.failed_sync).toBe(false);
       expect(data.tap_onsets.cued.length).toBeGreaterThan(2); // only three taps for a pass
     });
   });
