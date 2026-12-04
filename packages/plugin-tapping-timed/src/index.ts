@@ -160,7 +160,7 @@ type Info = typeof info;
  * Plugin to administer a timed tapping test on PC or mobile devices.
  *
  * @author Victor Navarro
- * @see {@link https://github.com/jspsych/jspsych-contrib/packages/plugin-tapping-timed/README.md}}
+ * @see {@link https://github.com/jspsych/jspsych-contrib/packages/plugin-tapping-timed/README.md}
  */
 class TappingTimedPlugin implements JsPsychPlugin<Info> {
   static info = info;

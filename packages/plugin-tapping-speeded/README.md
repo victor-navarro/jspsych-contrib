@@ -28,7 +28,7 @@ import TappingSpeeded from "@jspsych-contrib/plugin-tapping-speeded";
 
 ## Documentation
 
-See See [documentation](./docs/plugin-tapping-speeded.md)
+See [documentation](./docs/plugin-tapping-speeded.md)
 
 ## Author / Citation
 

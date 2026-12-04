@@ -24,7 +24,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/victor-navarro/jspsych-contrib.git",
+    "url": "git+https://github.com/jspsych/jspsych-contrib.git",
     "directory": "packages/plugin-tapping-speeded"
   },
   "keywords": [
